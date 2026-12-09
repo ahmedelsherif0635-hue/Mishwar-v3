@@ -6635,6 +6635,52 @@
         }
         hook();
         window.mishwarAuth = openAuth;
+      /* users-doc fix: if the auth account exists but users/{uid} is missing, create it */
+      (function () {
+        var F = Fire;
+        if (!F || !F.loadUser) return;
+        var orig = F.loadUser;
+        F.loadUser = function (id) {
+          return Promise.resolve()
+            .then(function () {
+              return orig.call(F, id);
+            })
+            .catch(function () {
+              return null;
+            })
+            .then(function (r) {
+              if (ME && ME.uid === id) return r;
+              var u = F.auth && F.auth.currentUser;
+              if (!u || u.uid !== id || !F.db) return r;
+              return F.db
+                .doc("riders/" + id)
+                .get()
+                .catch(function () {
+                  return null;
+                })
+                .then(function (rd) {
+                  var ok = rd && rd.exists,
+                    d = ok ? rd.data() : {};
+                  return F.db.doc("users/" + id).set({
+                    name: d.name || u.displayName || (u.email || "").split("@")[0],
+                    phone: d.phone || "",
+                    email: u.email || "",
+                    role: ok ? "rider" : "customer",
+                    district: "",
+                  });
+                })
+                .then(function () {
+                  return orig.call(F, id);
+                })
+                .catch(function () {
+                  return r;
+                });
+            });
+        };
+        try {
+          if (F.auth && F.auth.currentUser) F.loadUser(F.auth.currentUser.uid);
+        } catch (e) {}
+      })();
       })();
 
       (function () {
@@ -7906,36 +7952,3 @@
         if (mq.addEventListener) mq.addEventListener("change", onMq);
         else if (mq.addListener) mq.addListener(onMq);
       })();
-    
-/* users-doc fix: if the auth account exists but users/{uid} is missing, create it */
-(function () {
-  var F = typeof Fire !== "undefined" ? Fire : null;
-  if (!F || !F.loadUser || !F.db) return;
-  var orig = F.loadUser;
-  F.loadUser = function (id) {
-    return orig.call(F, id).then(function (r) {
-      if (ME && ME.uid === id) return r;
-      var u = F.auth && F.auth.currentUser;
-      if (!u || u.uid !== id) return r;
-      return F.db
-        .doc("riders/" + id)
-        .get()
-        .then(function (rd) {
-          var ok = rd && rd.exists, d = ok ? rd.data() : {};
-          return F.db.doc("users/" + id).set({
-            name: d.name || u.displayName || (u.email || "").split("@")[0],
-            phone: d.phone || "",
-            email: u.email || "",
-            role: ok ? "rider" : "customer",
-            district: "",
-          });
-        })
-        .then(function () {
-          return orig.call(F, id);
-        })
-        .catch(function () {
-          return r;
-        });
-    });
-  };
-})();
