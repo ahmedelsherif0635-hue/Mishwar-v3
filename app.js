@@ -384,18 +384,7 @@
           ],
         },
       ];
-      var CAT_PALETTE = [
-        "#0fb5a6",
-        "#e2683c",
-        "#3f6ad8",
-        "#8e44ad",
-        "#c0392b",
-        "#1f9d55",
-        "#d4a017",
-        "#2c3e50",
-        "#e0568a",
-        "#00838f",
-      ];
+      var CAT_PALETTE = ["#0fb5a6"];
       function catLogo(name, seed) {
         var words = String(name)
             .replace(/[^A-Za-z\u0600-\u06FF ]/g, " ")
@@ -408,7 +397,7 @@
         if (!ini) ini = "M";
         var col = CAT_PALETTE[Math.abs(seed) % CAT_PALETTE.length];
         var svg =
-          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><rect width='240' height='240' rx='52' fill='" +
+          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><circle cx='120' cy='120' r='120' fill='" +
           col +
           "'/><text x='120' y='124' font-family='Arial,Helvetica,sans-serif' font-size='92' font-weight='700' fill='#ffffff' text-anchor='middle' dominant-baseline='middle'>" +
           ini +
