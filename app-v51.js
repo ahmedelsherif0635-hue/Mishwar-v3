@@ -3059,10 +3059,18 @@
         }
         function enablePush() {
           if (!pushReady()) return Promise.reject(new Error("unsupported"));
+          if (Notification.permission === "denied") return Promise.reject(new Error("denied"));
           return Notification.requestPermission()
             .then(function (p) {
               if (p !== "granted") throw new Error("denied");
-              return navigator.serviceWorker.ready;
+              return Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise(function (_, rej) {
+                  setTimeout(function () {
+                    rej(new Error("sw-timeout"));
+                  }, 8000);
+                }),
+              ]);
             })
             .then(function (r) {
               return r.pushManager.getSubscription().then(function (s) {
@@ -3162,7 +3170,7 @@
                 er.textContent =
                   x && x.code === "permission-denied"
                     ? "Please sign in to send a message."
-                    : (x && x.message) || "Could not send.";
+                    : (x && x.message) || "مش قادر أبعت.";
               })
               .then(function () {
                 b.disabled = false;
@@ -3766,6 +3774,7 @@
                   status: "canceled",
                   canceledAt: Date.now(),
                   canceledBy: by || "customer",
+                  paymentStatus: "canceled",
                 });
                 if (d && d.exists) bt.delete(db.doc("dispatch/" + id));
                 return bt.commit();
@@ -4026,7 +4035,7 @@
             .then(function () {
               err.textContent = ar
                 ? "بعتنا لينك تعيين كلمة مرور جديدة على " + em + ". بص في الإيميل والسبام."
-                : "Reset link sent to " + em + ". Check your inbox and spam.";
+                : "Reset link sent to " + em + ". بص في الإنبوكس والسبام.";
             })
             .catch(function (x) {
               var m = (x && x.message) || "";
@@ -4214,7 +4223,7 @@
           ontheway: "On the way to you",
           delivered: "Arrived. Enjoy!",
           pending_payment: "Payment under review",
-          canceled: "Order canceled",
+          canceled: "الأوردر اتلغى",
           payment_failed: "Payment not confirmed",
         };
         function itemsTxt(o) {
@@ -4511,11 +4520,11 @@
         function ordTable(list, withRider) {
           var n = withRider ? 6 : 5;
           return (
-            '<div class="admwrap" style="margin-top:14px"><table class="admtbl"><tr><th>Date</th>' +
-            (withRider ? "<th>Rider</th>" : "") +
-            "<th>Shop</th><th>Order</th><th>Delivery</th><th>Total</th></tr>" +
+            '<div class="admwrap" style="margin-top:14px"><table class="admtbl"><tr><th>التاريخ</th>' +
+            (withRider ? "<th>المندوب</th>" : "") +
+            "<th>المحل</th><th>الأوردر</th><th>التوصيل</th><th>الإجمالي</th></tr>" +
             (ordRows(list, withRider) ||
-              '<tr><td colspan="' + n + '">No delivered orders this month.</td></tr>') +
+              '<tr><td colspan="' + n + '">مفيش أوردرات مسلّمة الشهر ده.</td></tr>') +
             "</table></div>"
           );
         }
@@ -4524,19 +4533,19 @@
           var dl = delivered(all || [], statMonth),
             s = sums(dl);
           return (
-            '<div class="statmon"><span>Month:</span><select id="statSel">' +
+            '<div class="statmon"><span>الشهر:</span><select id="statSel">' +
             monthOptions(statMonth) +
             "</select></div>" +
             '<div class="statcards"><div><b>' +
             s.n +
-            "</b><small>Orders delivered</small></div><div><b>" +
+            "</b><small>أوردرات مسلّمة</small></div><div><b>" +
             s.value +
-            " EGP</b><small>Orders value</small></div><div><b>" +
+            " EGP</b><small>قيمة الأوردرات</small></div><div><b>" +
             s.fees +
-            " EGP</b><small>Delivery fees</small></div></div>" +
+            " EGP</b><small>فلوس التوصيل</small></div></div>" +
             '<div class="statcards" style="grid-template-columns:1fr"><div><b>' +
             s.cash +
-            " EGP</b><small>Cash collected from customers (orders + delivery)</small></div></div>" +
+            " EGP</b><small>اتحصل كاش من العملاء (أوردر + توصيل)</small></div></div>" +
             ordTable(dl, false)
           );
         }
@@ -4664,7 +4673,7 @@
               "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b45f06;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)",
             );
             b.innerHTML =
-              '<span id="vcBanTxt"></span><button id="vcBanGo" style="background:#fff;color:#b45f06;border:0;border-radius:8px;padding:6px 12px;font-weight:bold;cursor:pointer">Review payment</button>';
+              '<span id="vcBanTxt"></span><button id="vcBanGo" style="background:#fff;color:#b45f06;border:0;border-radius:8px;padding:6px 12px;font-weight:bold;cursor:pointer">مراجعة الدفع</button>';
             document.body.appendChild(b);
             document.getElementById("vcBanGo").onclick = function () {
               location.hash = "#/admin";
@@ -4729,7 +4738,7 @@
         function vcAlert() {
           var now = {};
           (admOrders || []).forEach(function (o) {
-            if (o.payMethod === "vcash" && o.paymentStatus === "pending") now[o.id] = 1;
+            if (o.payMethod === "vcash" && o.paymentStatus === "pending" && o.status !== "canceled") now[o.id] = 1;
           });
           if (!admFirst) {
             var fresh = Object.keys(now).filter(function (id) {
@@ -4828,7 +4837,7 @@
                 " EGP</b></td><td>" +
                 how +
                 "</td><td>" +
-                (cash ? "In hand" : "Owed by Ahmed") +
+                (cash ? "اتحصّلت كاش" : "مستحقة على أحمد") +
                 "</td></tr>"
               );
             })
@@ -4863,41 +4872,41 @@
             .join("");
           var all = sums(d),
             open = admOrders.filter(function (o) {
-              return o.status !== "delivered";
+              return o.status !== "delivered" && o.status !== "canceled";
             }).length;
           A.innerHTML =
-            '<div class="admwrap"><div class="statmon" style="max-width:none"><span>Month:</span><select id="admSel">' +
+            '<div class="admwrap"><div class="statmon" style="max-width:none"><span>الشهر:</span><select id="admSel">' +
             monthOptions(admMonth) +
             "</select></div>" +
             '<div class="statcards" style="max-width:none"><div><b>' +
             all.n +
-            "</b><small>Orders delivered</small></div><div><b>" +
+            "</b><small>أوردرات مسلّمة</small></div><div><b>" +
             all.value +
-            " EGP</b><small>Orders value</small></div><div><b>" +
+            " EGP</b><small>قيمة الأوردرات</small></div><div><b>" +
             all.fees +
-            " EGP</b><small>Delivery fees</small></div></div>" +
-            '<div style="margin:14px 0;font-family:Arial,sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="bnext" id="admPush">فعّل الإشعارات · Enable notifications</button><span id="admPushSt" style="font-size:13px;color:#06655f"></span></div>' +
-            '<p style="font-family:Arial,sans-serif;color:#06655f">Orders still open: <b>' +
+            " EGP</b><small>فلوس التوصيل</small></div></div>" +
+            '<div style="margin:14px 0;font-family:Arial,sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="bnext" id="admPush">فعّل الإشعارات</button><span id="admPushSt" style="font-size:13px;color:#06655f"></span></div>' +
+            '<p style="font-family:Arial,sans-serif;color:#06655f">أوردرات لسه مفتوحة: <b>' +
             open +
             "</b></p>" +
-            '<table class="admtbl"><tr><th>Rider</th><th>Orders</th><th>Orders value</th><th>Delivery fees</th><th>Cash collected</th></tr>' +
-            (rows || '<tr><td colspan="5">No delivered orders this month.</td></tr>') +
+            '<table class="admtbl"><tr><th>المندوب</th><th>عدد الأوردرات</th><th>قيمة الأوردرات</th><th>فلوس التوصيل</th><th>اتحصل كاش</th></tr>' +
+            (rows || '<tr><td colspan="5">مفيش أوردرات مسلّمة الشهر ده.</td></tr>') +
             "</table>" +
-            '<h3 class="sec-title" style="margin-top:24px">Rider money — every delivered order</h3>' +
+            '<h3 class="sec-title" style="margin-top:24px">فلوس المناديب — كل أوردر مسلّم</h3>' +
             '<p style="font-family:Arial,sans-serif;color:#06655f;font-size:13px;line-height:1.7">Due to the rider on each order = the delivery fee. The 15 EGP app commission is not the rider\'s. Cash on delivery: the rider already took his money in hand. Vodafone Cash: the delivery fee is owed to him by Ahmed.<br>إجمالي اللي للمندوب في الأوردر = فلوس التوصيل، وعمولة التطبيق 15 جنيه مش للمندوب. كاش عند الاستلام: المندوب خد فلوسه في إيده. فودافون كاش: فلوس التوصيل له عند أحمد.</p>' +
-            '<table class="admtbl"><tr><th>Rider</th><th>Order</th><th>Order value</th><th>App commission</th><th>Delivery fee</th><th>Due to rider</th><th>Payment</th><th>Settled</th></tr>' +
-            (detailRows || '<tr><td colspan="8">No delivered orders this month.</td></tr>') +
+            '<table class="admtbl"><tr><th>المندوب</th><th>الأوردر</th><th>قيمة الأوردر</th><th>عمولة التطبيق</th><th>فلوس التوصيل</th><th>مستحق للمندوب</th><th>الدفع</th><th>التسوية</th></tr>' +
+            (detailRows || '<tr><td colspan="8">مفيش أوردرات مسلّمة الشهر ده.</td></tr>') +
             "</table>" +
-            '<h3 class="sec-title" style="margin-top:24px">Rider totals for the month</h3>' +
-            '<table class="admtbl"><tr><th>Rider</th><th>Orders</th><th>Due to rider</th><th>Taken in hand (cash)</th><th>Owed by Ahmed (Vodafone Cash)</th></tr>' +
+            '<h3 class="sec-title" style="margin-top:24px">إجمالي المناديب للشهر</h3>' +
+            '<table class="admtbl"><tr><th>المندوب</th><th>عدد الأوردرات</th><th>مستحق للمندوب</th><th>اتحصل كاش</th><th>مستحق على أحمد (فودافون كاش)</th></tr>' +
             (totRows || '<tr><td colspan="5">Nothing yet.</td></tr>') +
             "</table>" +
-            '<h3 class="sec-title" style="margin-top:24px">Delivered orders</h3>' +
+            '<h3 class="sec-title" style="margin-top:24px">الأوردرات المسلّمة</h3>' +
             ordTable(d, true) +
-            '<h3 class="sec-title" style="margin-top:24px">Riders</h3><div id="admRiders" style="font-family:Arial,sans-serif"></div>' +
-            '<h3 class="sec-title" style="margin-top:24px">Vodafone Cash — waiting for confirmation</h3><div id="admVC" style="font-family:Arial,sans-serif"></div>' +
+            '<h3 class="sec-title" style="margin-top:24px">المناديب</h3><div id="admRiders" style="font-family:Arial,sans-serif"></div>' +
+            '<h3 class="sec-title" style="margin-top:24px">فودافون كاش — مستنيين تأكيد الدفع</h3><div id="admVC" style="font-family:Arial,sans-serif"></div>' +
             '<h3 class="sec-title" style="margin-top:24px">Open orders</h3><div id="admOpen" style="font-family:Arial,sans-serif"></div>' +
-            '<h3 class="sec-title" style="margin-top:24px">Messages</h3><div id="admMsgs" style="font-family:Arial,sans-serif"></div></div>';
+            '<h3 class="sec-title" style="margin-top:24px">الرسائل</h3><div id="admMsgs" style="font-family:Arial,sans-serif"></div></div>';
           var pb = $("admPush");
           if (pb) {
             window.__mwNotify.state().then(function (s) {
@@ -4905,31 +4914,36 @@
               if (!st) return;
               st.textContent =
                 s === "on"
-                  ? "الإشعارات مفعّلة على الجهاز ده · Notifications on"
+                  ? "الإشعارات مفعّلة على الجهاز ده"
                   : s === "unsupported"
-                    ? "المتصفح ده مش بيدعم الإشعارات · This browser does not support notifications"
-                    : "الإشعارات مش مفعّلة · Notifications off";
+                    ? "المتصفح ده مش بيدعم الإشعارات"
+                    : (Notification.permission === "denied" ? "الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدين دوس تاني" : "الإشعارات مش مفعّلة");
               if (s === "on") pb.style.display = "none";
             });
             pb.onclick = function () {
               pb.disabled = true;
               window.__mwNotify.enable()
                 .then(function () {
-                  toast2("Notifications on");
+                  toast2("الإشعارات اتفعّلت");
                   renderAdmin();
                 })
                 .catch(function (e) {
                   pb.disabled = false;
+                  var msg = (e && e.message) || "";
                   toast2(
-                    (e && e.message) === "denied"
-                      ? "Notifications blocked in the browser"
-                      : "Could not enable notifications",
+                    msg === "denied"
+                      ? "الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدين دوس تاني"
+                      : msg === "unsupported"
+                        ? "المتصفح ده مش بيدعم الإشعارات"
+                        : msg === "sw-timeout"
+                          ? "المتصفح مش جاهز للإشعارات. اقفل الصفحة وافتحها تاني وجرب"
+                          : "مش قادر أفعّل الإشعارات" + (msg ? " (" + msg + ")" : ""),
                   );
                 });
             };
           }
           var pend = (admOrders || []).filter(function (o) {
-            return o.payMethod === "vcash" && o.paymentStatus === "pending";
+            return o.payMethod === "vcash" && o.paymentStatus === "pending" && o.status !== "canceled";
           });
           var txnCount = {};
           (admOrders || []).forEach(function (x) {
@@ -4977,9 +4991,9 @@
                       esc(o.id) +
                       '" data-act="pay"' +
                       (dup ? " disabled" : "") +
-                      '>Payment received</button><button class="bnext" data-vc="' +
+                      '>تم الدفع</button><button class="bnext" data-vc="' +
                       esc(o.id) +
-                      '" data-act="no">Payment not received</button></div></div>'
+                      '" data-act="no">لم يتم الدفع</button></div></div>'
                     );
                   })
                   .join("")
@@ -5011,7 +5025,7 @@
                         : "") +
                       '<div class="btns"><button class="bnext" data-cx="' +
                       esc(o.id) +
-                      '">Cancel order</button></div></div>'
+                      '">إلغاء الأوردر</button></div></div>'
                     );
                   })
                   .join("")
@@ -5029,11 +5043,11 @@
               cx.disabled = true;
               Fire.cancelOrder(cid, "admin")
                 .then(function () {
-                  toast2("Order canceled");
+                  toast2("الأوردر اتلغى");
                 })
                 .catch(function () {
                   cx.disabled = false;
-                  toast2("Could not cancel the order.");
+                  toast2("مش قادر ألغي الأوردر.");
                 });
               return;
             }
@@ -5076,7 +5090,7 @@
             b.disabled = true;
             admVC(o, act === "pay")
               .then(function () {
-                toast2(act === "pay" ? "Payment confirmed" : "Recorded: payment not received");
+                toast2(act === "pay" ? "تم تأكيد الدفع" : "اتسجل: الدفع مش متأكد");
               })
               .catch(function (x) {
                 b.disabled = false;
@@ -5086,7 +5100,7 @@
                     ? "Could not update the payment: no permission."
                     : ec === "unavailable" || ec === "deadline-exceeded"
                       ? "Could not update the payment: connection problem."
-                      : "Could not update the payment. Try again.",
+                      : "مش قادر أحدّث حالة الدفع. جرب تاني.",
                 );
               });
           };
@@ -5097,25 +5111,25 @@
           if (!A) return;
           if (!isAdmin() || !FB_ON) {
             A.innerHTML =
-              '<div class="none" style="margin:40px 0">Admin only. Sign in with the admin account.</div>';
+              '<div class="none" style="margin:40px 0">للإدارة فقط. سجّل دخول بحساب الإدارة.</div>';
             return;
           }
           var u = Fire.auth.currentUser;
           if (!u) {
-            A.innerHTML = '<div class="none" style="margin:40px 0">Please sign in.</div>';
+            A.innerHTML = '<div class="none" style="margin:40px 0">سجّل دخول الأول.</div>';
             return;
           }
           if (!u.emailVerified) {
             A.innerHTML =
-              '<div class="ordcard"><h4>Verify your email</h4><div>To protect the admin area, confirm your email first. Tap the button, open the email we send you, tap its link, then come back and tap "I verified".</div><div class="btns"><button class="bacc" id="vSend">Send verification email</button><button class="bnext" id="vDone">I verified</button></div><div id="vMsg" style="margin-top:8px;font-size:13px"></div></div>';
+              '<div class="ordcard"><h4>أكّد إيميلك</h4><div>لحماية لوحة الإدارة، أكّد إيميلك الأول. دوس الزرار، افتح الإيميل اللي بعتناه، دوس على اللينك، وارجع دوس «أكّدت».</div><div class="btns"><button class="bacc" id="vSend">ابعت إيميل التأكيد</button><button class="bnext" id="vDone">أكّدت</button></div><div id="vMsg" style="margin-top:8px;font-size:13px"></div></div>';
             $("vSend").onclick = function () {
               u.sendEmailVerification()
                 .then(function () {
                   $("vMsg").textContent =
-                    "Email sent to " + u.email + ". Check your inbox and spam.";
+                    "الإيميل اتبعت لـ " + u.email + ". بص في الإنبوكس والسبام.";
                 })
                 .catch(function (x) {
-                  $("vMsg").textContent = (x && x.message) || "Could not send.";
+                  $("vMsg").textContent = (x && x.message) || "مش قادر أبعت.";
                 });
             };
             $("vDone").onclick = function () {
@@ -5127,7 +5141,7 @@
             };
             return;
           }
-          A.innerHTML = '<div class="none" style="margin:40px 0">Loading...</div>';
+          A.innerHTML = '<div class="none" style="margin:40px 0">جاري التحميل...</div>';
           u.getIdToken(true)
             .then(function () {
               if (unAdm) {
@@ -5162,12 +5176,12 @@
                           );
                         })
                         .join("")
-                    : '<div class="none">No messages yet.</div>';
+                    : '<div class="none">مفيش رسائل لسه.</div>';
                 });
             })
             .catch(function (x) {
               A.innerHTML =
-                '<div class="none" style="margin:40px 0">Could not load: ' +
+                '<div class="none" style="margin:40px 0">مش قادر أحمّل: ' +
                 esc((x && x.message) || "error") +
                 "</div>";
             });
@@ -5197,7 +5211,7 @@
           var tot = gt(o);
           if (o.payMethod === "cod") {
             if (o.cashCollected)
-              return '<div style="margin:4px 0"><span class="paytag g">Cash collected</span></div>';
+              return '<div style="margin:4px 0"><span class="paytag g">اتحصل كاش</span></div>';
             return (
               '<div style="margin:4px 0;font-weight:bold;color:#b45f06">' +
               (rider
@@ -5213,7 +5227,7 @@
                 st === "rejected"
                   ? "Payment not confirmed"
                   : st === "confirmed"
-                    ? "Payment confirmed"
+                    ? "تم تأكيد الدفع"
                     : "Payment under review";
             return (
               '<div style="margin:4px 0;font-weight:bold;color:' +
@@ -5363,7 +5377,7 @@
                   (["offered", "waiting", "unassigned", "pending_payment"].indexOf(o.status) >= 0
                     ? '<div class="btns"><button class="bnext" data-cancel="' +
                       esc(o.id) +
-                      '">Cancel order</button></div>'
+                      '">إلغاء الأوردر</button></div>'
                     : "") +
                   "<div>" +
                   itemsTxt(o) +
@@ -5389,14 +5403,14 @@
           b.disabled = true;
           B.cancelOrder(id, "customer")
             .then(function () {
-              toast2("Order canceled");
+              toast2("الأوردر اتلغى");
             })
             .catch(function (x) {
               b.disabled = false;
               toast2(
                 (x && x.code) === "permission-denied"
                   ? "Could not cancel: no permission."
-                  : "Could not cancel. Try again.",
+                  : "مش قادر ألغي. جرب تاني.",
               );
             });
         });
@@ -5409,11 +5423,11 @@
               return B.saveRiderDocs(lastPriv.idNumber || "", d, lastPriv.idPhoto || "");
             })
             .then(function () {
-              toast2("Photo updated");
+              toast2("الصورة اتحدّثت");
               riderProfile();
             })
             .catch(function () {
-              toast2("Could not update the photo");
+              toast2("مش قادر أحدّث الصورة");
             });
         }
         function riderProfile() {
@@ -5591,33 +5605,33 @@
                         '</h4><span class="st' +
                         (x.approved ? "" : " o") +
                         '">' +
-                        (x.approved ? "Approved" : x.rejected ? "Rejected" : "Pending") +
-                        "</span><div>ID number: " +
-                        esc(p.idNumber || "not sent") +
+                        (x.approved ? "معتمد" : x.rejected ? "مرفوض" : "مستني موافقة") +
+                        "</span><div>رقم البطاقة: " +
+                        esc(p.idNumber || "مش مبعوت") +
                         (x.vehicle ? " · " + esc(x.vehicle) : "") +
                         "</div><div>" +
                         (okPic(p.selfie) ? '<img class="rpic" src="' + p.selfie + '" loading="lazy" decoding="async">' : "") +
                         (okPic(p.idPhoto) ? '<img class="rpic" src="' + p.idPhoto + '" loading="lazy" decoding="async">' : "") +
                         '</div><div class="btns">' +
                         (x.approved
-                          ? '<button class="bdec" data-rev="' + x.id + '">Remove approval</button>'
+                          ? '<button class="bdec" data-rev="' + x.id + '">إلغاء الموافقة</button>'
                           : '<button class="bacc" data-apr="' +
                             x.id +
-                            '">Approve rider</button>' +
+                            '">موافقة على المندوب</button>' +
                             (x.rejected
                               ? ""
                               : '<button class="bdec" data-rej="' +
                                 x.id +
-                                '">Reject rider</button>')) +
+                                '">رفض المندوب</button>')) +
                         "</div></div>"
                       );
                     })
                     .join("")
-                : '<div class="none">No riders yet.</div>';
+                : '<div class="none">مفيش مناديب لسه.</div>';
             })
             .catch(function (x) {
               el.innerHTML =
-                '<div class="none">Could not load riders: ' +
+                '<div class="none">مش قادر أحمّل المناديب: ' +
                 esc((x && x.message) || "error") +
                 "</div>";
             });
@@ -5845,7 +5859,7 @@
                   ? ["picked", "Picked up, leaving the shop"]
                   : o.status === "picked"
                     ? ["ontheway", "I am on the way"]
-                    : ["delivered", cod ? "Cash collected and delivered" : "Arrived and delivered"];
+                    : ["delivered", cod ? "اتحصل كاش and delivered" : "Arrived and delivered"];
               var wa = "";
               if (o.status === "accepted" || o.status === "picked") {
                 shopsOf(o).forEach(function (sn, si) {
@@ -7543,19 +7557,19 @@
           "Payment under review": "جاري مراجعة الدفع",
           "Payment not received": "لم يتم الدفع",
           "Payment not confirmed": "لم يتم تأكيد الدفع",
-          "Payment confirmed": "تم تأكيد الدفع",
+          "تم تأكيد الدفع": "تم تأكيد الدفع",
           "Delivery is set and paid to the rider in cash on arrival.":
             "التوصيل بيتحدد ويُدفع كاش للمندوب لما يوصل.",
           "Payment received": "تم الدفع",
-          "Recorded: payment not received": "تم تسجيل: لم يتم الدفع",
+          "اتسجل: الدفع مش متأكد": "تم تسجيل: لم يتم الدفع",
           "Could not update the payment: no permission.": "تعذر تحديث الدفع: مش مسموح لك بالإجراء ده.",
           "Could not update the payment: connection problem.": "تعذر تحديث الدفع: في مشكلة في الاتصال.",
-          "Could not update the payment. Try again.": "تعذر تحديث الدفع. جرب تاني.",
+          "مش قادر أحدّث حالة الدفع. جرب تاني.": "تعذر تحديث الدفع. جرب تاني.",
           "Could not place the order: no permission.": "تعذر إتمام الطلب: مش مسموح لك بالإجراء ده.",
           "Could not place the order: connection problem.": "تعذر إتمام الطلب: في مشكلة في الاتصال.",
           "Could not place the order. Try again.": "تعذر إتمام الطلب. جرب تاني.",
           "Could not update the wallet. Try again.": "تعذر تحديث المحفظة. جرب تاني.",
-          "Vodafone Cash — waiting for confirmation": "فودافون كاش — مستني تأكيد الدفع",
+          "فودافون كاش — مستنيين تأكيد الدفع": "فودافون كاش — مستني تأكيد الدفع",
           "Transfer number:": "رقم العملية:",
           "Sent from:": "اتبعت من:",
           "Customer:": "العميل:",
@@ -7631,7 +7645,7 @@
           Accepted: "تم التأكيد",
           "On the way": "في الطريق",
           Arrived: "وصل",
-          "Cash collected": "تم تحصيل المبلغ",
+          "اتحصل كاش": "تم تحصيل المبلغ",
           "Paid with wallet (demo)": "مدفوع من المحفظة (تجريبي)",
           ONLINE: "متصل",
           OFFLINE: "غير متصل",
@@ -7641,7 +7655,7 @@
           Decline: "رفض",
           "Picked up, leaving the shop": "استلمت الطلب وخارج من المحل",
           "I am on the way": "أنا في الطريق",
-          "Cash collected and delivered": "تم التحصيل والتسليم",
+          "اتحصل كاش and delivered": "تم التحصيل والتسليم",
           "Arrived and delivered": "وصلت وسلمت",
           "Take this order": "خد الطلب",
           "Accept the order": "اقبل الطلب",
@@ -7744,7 +7758,7 @@
           Pending: "قيد المراجعة",
           "Rider approved": "تمت الموافقة على المندوب",
           "Approval removed": "تم شيل الموافقة",
-          "No riders yet.": "مفيش مناديب لسه.",
+          "مفيش مناديب لسه.": "مفيش مناديب لسه.",
           "Send us a message": "ابعتلنا رسالة",
           "Send message": "إرسال الرسالة",
           "Your name": "اسمك",
@@ -7759,21 +7773,21 @@
           "Please sign in to send a message.": "سجل دخولك عشان تبعت رسالة.",
           Admin: "الإدارة",
           "Month:": "الشهر:",
-          "Orders delivered": "طلبات تم توصيلها",
-          "Orders value": "قيمة الطلبات",
-          "Delivery fees": "رسوم التوصيل",
-          "Cash collected from customers (orders + delivery)":
+          "أوردرات مسلّمة": "طلبات تم توصيلها",
+          "قيمة الأوردرات": "قيمة الطلبات",
+          "فلوس التوصيل": "رسوم التوصيل",
+          "اتحصل كاش من العملاء (أوردر + توصيل)":
             "الكاش المحصّل من العملاء (الطلبات + التوصيل)",
           Rider: "المندوب",
           Orders: "الطلبات",
-          "Cash collected": "الكاش المحصّل",
+          "اتحصل كاش": "الكاش المحصّل",
           Messages: "الرسائل",
-          "No messages yet.": "مفيش رسائل لسه.",
-          "No delivered orders this month.": "مفيش طلبات اتوصلت الشهر ده.",
-          "Admin only. Sign in with the admin account.": "للإدارة فقط. سجل دخول بحساب الإدارة.",
-          "Verify your email": "أكد بريدك الإلكتروني",
-          "Send verification email": "إرسال رسالة التأكيد",
-          "I verified": "أكدت",
+          "مفيش رسائل لسه.": "مفيش رسائل لسه.",
+          "مفيش أوردرات مسلّمة الشهر ده.": "مفيش طلبات اتوصلت الشهر ده.",
+          "للإدارة فقط. سجّل دخول بحساب الإدارة.": "للإدارة فقط. سجل دخول بحساب الإدارة.",
+          "أكّد إيميلك": "أكد بريدك الإلكتروني",
+          "ابعت إيميل التأكيد": "إرسال رسالة التأكيد",
+          "أكّدت": "أكدت",
           "Your delivery price (EGP)": "سعر التوصيل بتاعك (جنيه)",
           "e.g. 25": "مثلاً 25",
           "Accept the price": "أوافق على السعر",
@@ -7824,17 +7838,17 @@
           "Quote changed. Refresh orders.": "السعر اتغير. حدّث الطلبات.",
           "COLLECT": "استلم",
           "Taken": "متحجز",
-          "not sent": "لسه ما اتبعتش",
+          "مش مبعوت": "لسه ما اتبعتش",
           "your rider": "المندوب بتاعك",
           "Account already exists. Sign in to finish your rider documents.": "الحساب موجود بالفعل. سجل دخول تكمل بيانات المندوب.",
           "Could not load Firebase (check internet).": "معرفناش نحمّل فايربيز (اتأكد من النت).",
           "Messages are not available right now.": "الرسائل مش متاحة دلوقتي.",
-          "Photo updated": "الصورة اتحدثت",
+          "الصورة اتحدّثت": "الصورة اتحدثت",
           "Photo is too large. Choose a smaller photo.": "الصورة كبيرة. اختار صورة أصغر.",
           "Could not read the photo.": "معرفناش نقرا الصورة.",
-          "Could not update the photo": "معرفناش نحدّث الصورة",
+          "مش قادر أحدّث الصورة": "معرفناش نحدّث الصورة",
           "Could not send the reset link.": "معرفناش نبعت لينك تغيير كلمة المرور.",
-          "Could not send.": "معرفناش نبعت.",
+          "مش قادر أبعت.": "معرفناش نبعت.",
           "Type your email first.": "اكتب إيميلك الأول.",
           "Close menu": "اقفل القائمة",
           "· Admin": "· الإدارة",
@@ -7853,7 +7867,7 @@
           "Offline": "أوفلاين",
           "Reject": "ارفض",
           "ID number:": "رقم البطاقة:",
-          "Delivered orders": "الطلبات المستلمة",
+          "الأوردرات المسلّمة": "الطلبات المستلمة",
           "Add money": "ضيف فلوس",
           "Withdraw": "اسحب",
           "Balance": "الرصيد",
@@ -8167,7 +8181,7 @@
             },
           ],
           [
-            /^Orders still open: (\d+)$/,
+            /^أوردرات لسه مفتوحة: (\d+)$/,
             function (m) {
               return "طلبات لسه مفتوحة: " + m[1];
             },
@@ -8463,7 +8477,7 @@
             },
           ],
           [
-            /^Email sent to (.+)$/,
+            /^الإيميل اتبعت لـ (.+)$/,
             function (m) {
               return "بعتنا إيميل على " + m[1];
             },
@@ -8505,13 +8519,13 @@
             },
           ],
           [
-            /^Could not load riders: (.+)$/,
+            /^مش قادر أحمّل المناديب: (.+)$/,
             function (m) {
               return "معرفناش نحمّل المناديب: " + m[1];
             },
           ],
           [
-            /^Orders still open: (\\d+)$/,
+            /^أوردرات لسه مفتوحة: (\\d+)$/,
             function (m) {
               return "طلبات لسه مفتوحة: " + m[1];
             },
