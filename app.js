@@ -230,6 +230,293 @@
         sweets: "حلويات",
         shops: "محلات",
       };
+      /* =====================================================================
+   [3-ب] قايمة الأقسام الجديدة (CATS)
+   كل قسم هنا بيتولد لوحده: صفحته، الكروت اللي جواه، والكارت بتاعه في
+   الرئيسية وفي صفحة الخدمات. عشان تضيف أو تشيل أو تغيّر اسم قسم:
+   عدّل عنصر واحد هنا وبس.
+   key: الرابط (#/key) | en/ar: اسم القسم | tag/arTag: السطر الصغير فوق الاسم
+   theme: نوع الأصناف اللي بتتعرض | sub/arSub: الوصف تحت اسم المحل
+   mins: وقت التوصيل | desc/arDesc: سطر في صفحة الخدمات | alias: كلمات البحث
+   dishes: [الاسم, الإيموجي, السعر, الشعبية, الاسم بالعربي]
+   shops: [اسم المحل, الاسم بالعربي]
+   ===================================================================== */
+      var CATS = [
+        {
+          key: "fruitveg",
+          en: "Fruit & Vegetables",
+          ar: "خضار وفاكهة",
+          tag: "Fresh",
+          arTag: "طازج",
+          theme: "produce",
+          sub: "Fruit and veg",
+          arSub: "خضار وفاكهة",
+          mins: "20-30 min",
+          desc: "Fresh fruit and vegetables from the market",
+          arDesc: "فاكهة وخضار طازة من السوق",
+          alias: "fruit vegetables produce خضار فاكهة خضروات سوق الخضار",
+          dishes: [
+            ["Tomatoes 1kg", "🍅", 22, 60, "طماطم 1 كجم"],
+            ["Potatoes 1kg", "🥔", 18, 55, "بطاطس 1 كجم"],
+            ["Cucumber 1kg", "🥒", 16, 45, "خيار 1 كجم"],
+            ["Oranges 1kg", "🍊", 30, 50, "برتقان 1 كجم"],
+            ["Apples 1kg", "🍎", 55, 35, "تفاح 1 كجم"],
+            ["Watermelon", "🍉", 40, 40, "بطيخ"],
+            ["Lettuce", "🥬", 12, 30, "خس"],
+          ],
+          shops: [
+            ["Khodeir Fruit Shop", "خضار خضير"],
+            ["Sabah El Kheir Veg", "صباح الخير خضار"],
+            ["El Sayed Fruit Market", "محل السيد للفاكهة"],
+            ["Abo Zeid Vegetables", "أبو زيد خضار"],
+          ],
+        },
+        {
+          key: "household",
+          en: "Household Goods",
+          ar: "مستلزمات البيت",
+          tag: "Home needs",
+          arTag: "مستلزمات البيت",
+          theme: "household",
+          sub: "Household goods",
+          arSub: "مستلزمات البيت",
+          mins: "25-35 min",
+          desc: "Cleaning and home supplies",
+          arDesc: "منظفات ومستلزمات البيت",
+          alias: "household cleaning detergent منظفات مستلزمات البيت صابون",
+          dishes: [
+            ["Dishwashing Liquid", "🧴", 45, 50, "سائل غسيل الأطباق"],
+            ["Laundry Powder 3kg", "🧺", 180, 40, "مسحوق غسيل 3 كجم"],
+            ["Paper Towels", "🧻", 40, 45, "مناديل مطبخ"],
+            ["Garbage Bags", "🗑️", 35, 40, "أكياس زبالة"],
+            ["Floor Cleaner", "🧽", 55, 35, "منظف أرضيات"],
+            ["Dish Sponge", "🧼", 15, 30, "ليفة أطباق"],
+          ],
+          shops: [
+            ["El Nasr Cleaning", "النصر للمنظفات"],
+            ["Dar El Adawat", "دار الأدوات"],
+            ["Home Plus Market", "هوم بلس ماركت"],
+            ["El Amal Paper", "الأمل للمناديل"],
+          ],
+        },
+        {
+          key: "water",
+          en: "Water & Drinks",
+          ar: "مياه ومشروبات",
+          tag: "Drinks",
+          arTag: "مشروبات",
+          theme: "drinks",
+          sub: "Water and drinks",
+          arSub: "مياه ومشروبات",
+          mins: "15-25 min",
+          desc: "Water, juice and soft drinks",
+          arDesc: "مياه وعصير ومشروبات غازية",
+          alias: "water drinks juice مياه ميه عصير مشروبات غازية",
+          dishes: [
+            ["Water 1.5L", "💧", 6, 90, "مياه 1.5 لتر"],
+            ["Water 6 Pack", "💧", 30, 70, "مياه 6 قزاز"],
+            ["Pepsi 1L", "🥤", 20, 60, "بيبسي 1 لتر"],
+            ["Mango Juice", "🥭", 25, 45, "عصير مانجو"],
+            ["Orange Juice", "🍊", 30, 40, "عصير برتقان"],
+            ["Sparkling Water", "🫧", 18, 25, "مياه فوارة"],
+          ],
+          shops: [
+            ["Delta Water", "دلتا مياه"],
+            ["El Baraka Drinks", "البركة مشروبات"],
+            ["Aqua Abu Humus", "أكوا أبو حمص"],
+            ["Fresh Juice Corner", "عصير فريش"],
+          ],
+        },
+        {
+          key: "meat",
+          en: "Meat & Poultry",
+          ar: "لحمة وفراخ",
+          tag: "Butcher",
+          arTag: "جزارة",
+          theme: "meat",
+          sub: "Meat and poultry",
+          arSub: "لحمة وفراخ",
+          mins: "30-40 min",
+          desc: "Fresh meat and chicken",
+          arDesc: "لحمة وفراخ طازة",
+          alias: "meat chicken poultry butcher لحمة لحوم فراخ دجاج جزار",
+          dishes: [
+            ["Beef 1kg", "🥩", 420, 45, "لحمة بقري 1 كجم"],
+            ["Minced Beef 1kg", "🥩", 390, 40, "لحمة مفرومة 1 كجم"],
+            ["Chicken 1kg", "🍗", 145, 60, "فراخ 1 كجم"],
+            ["Chicken Breast 1kg", "🍗", 165, 45, "صدور فراخ 1 كجم"],
+            ["Lamb 1kg", "🍖", 480, 30, "ضاني 1 كجم"],
+            ["Kofta 1kg", "🥩", 350, 35, "كفتة 1 كجم"],
+          ],
+          shops: [
+            ["El Gazzar", "الجزار"],
+            ["Sabah Chicken", "صباح فراخ"],
+            ["El Wafaa Meat", "الوفاء لحوم"],
+            ["Tarek Poultry", "طارق دواجن"],
+          ],
+        },
+        {
+          key: "baby",
+          en: "Baby Needs",
+          ar: "مستلزمات البيبي",
+          tag: "Baby",
+          arTag: "بيبي",
+          theme: "baby",
+          sub: "Baby needs",
+          arSub: "مستلزمات البيبي",
+          mins: "30-40 min",
+          desc: "Nappies, wipes and baby food",
+          arDesc: "بامبرز ومناديل وأكل بيبي",
+          alias: "baby nappy diapers wipes milk بيبي بامبرز حفاضات مناديل",
+          dishes: [
+            ["Nappies Pack", "🧷", 260, 50, "بامبرز"],
+            ["Baby Wipes", "🧻", 45, 55, "مناديل بيبي"],
+            ["Baby Milk 400g", "🍼", 210, 45, "لبن بيبي 400 جم"],
+            ["Baby Shampoo", "🧴", 85, 30, "شامبو بيبي"],
+            ["Baby Lotion", "🧴", 95, 25, "لوشن بيبي"],
+            ["Baby Food Jar", "🥣", 40, 35, "برطمان أكل بيبي"],
+          ],
+          shops: [
+            ["Baby Care", "بيبي كير"],
+            ["El Tefl World", "عالم الطفل"],
+            ["Mama Store", "ماما ستور"],
+            ["Happy Baby", "بيبي سعيد"],
+          ],
+        },
+      ];
+      var CAT_PALETTE = [
+        "#0fb5a6",
+        "#e2683c",
+        "#3f6ad8",
+        "#8e44ad",
+        "#c0392b",
+        "#1f9d55",
+        "#d4a017",
+        "#2c3e50",
+        "#e0568a",
+        "#00838f",
+      ];
+      function catLogo(name, seed) {
+        var words = String(name)
+            .replace(/[^A-Za-z\u0600-\u06FF ]/g, " ")
+            .split(/\s+/)
+            .filter(function (w) {
+              return w;
+            }),
+          ini = "";
+        for (var i = 0; i < words.length && ini.length < 2; i++) ini += words[i].charAt(0).toUpperCase();
+        if (!ini) ini = "M";
+        var col = CAT_PALETTE[Math.abs(seed) % CAT_PALETTE.length];
+        var svg =
+          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><rect width='240' height='240' rx='52' fill='" +
+          col +
+          "'/><text x='120' y='124' font-family='Arial,Helvetica,sans-serif' font-size='92' font-weight='700' fill='#ffffff' text-anchor='middle' dominant-baseline='middle'>" +
+          ini +
+          "</text></svg>";
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+      function buildCats() {
+        if (typeof CATS === "undefined" || !CATS.length) return;
+        var arMap = {},
+          typeMap = {},
+          dishMap = {},
+          i,
+          j;
+        for (i = 0; i < CATS.length; i++) {
+          var c = CATS[i];
+          CATDEF[c.key] = c.theme;
+          CATNAME[c.key] = c.en;
+          CATAR[c.key] = c.ar;
+          ALIAS[c.theme] = c.alias;
+          arMap[c.en] = c.ar;
+          arMap[c.tag] = c.arTag;
+          arMap[c.desc] = c.arDesc;
+          typeMap[c.sub] = c.arSub;
+          if (!DISHES[c.theme]) {
+            var dl = [];
+            for (j = 0; j < c.dishes.length; j++) {
+              dl.push([c.dishes[j][0], c.dishes[j][1], c.dishes[j][2], c.dishes[j][3]]);
+              dishMap[c.dishes[j][0]] = c.dishes[j][4];
+            }
+            DISHES[c.theme] = dl;
+          }
+          for (j = 0; j < c.shops.length; j++) arMap[c.shops[j][0]] = c.shops[j][1];
+        }
+        window.MW_CATS_AR = { ar: arMap, type: typeMap, dish: dishMap };
+        if (window.mishwarAR) window.mishwarAR(window.MW_CATS_AR);
+
+        var anchor =
+            document.getElementById("page-groceries") ||
+            document.querySelector('.page[id^="page-"]'),
+          parent = anchor ? anchor.parentNode : null,
+          tiles = document.querySelector(".trending-cards"),
+          cartTile = null,
+          svcGrid = document.querySelector(".svc-grid");
+        if (tiles && tiles.children.length) {
+          var lastTile = tiles.children[tiles.children.length - 1];
+          if (!lastTile.getAttribute || !lastTile.getAttribute("href")) cartTile = lastTile;
+        }
+        for (i = 0; i < CATS.length; i++) {
+          var k = CATS[i];
+          if (parent && !document.getElementById("page-" + k.key)) {
+            var pg = document.createElement("div");
+            pg.className = "page";
+            pg.id = "page-" + k.key;
+            pg.style.display = "none";
+            var html =
+              '<section class="popular"><div class="popular-header"><h2>' +
+              esc(k.en) +
+              '</h2><a href="#" class="btn">&larr; Back to Home</a></div><div class="cat-grid">';
+            for (j = 0; j < k.shops.length; j++) {
+              html +=
+                '<div class="rest-card"><img class="lg" src="' +
+                catLogo(k.shops[j][0], i * 7 + j) +
+                '" loading="lazy" decoding="async" alt="' +
+                esc(k.shops[j][0]) +
+                '"><h3>' +
+                esc(k.shops[j][0]) +
+                "</h3><p>" +
+                esc(k.sub) +
+                " · " +
+                k.mins +
+                "</p></div>";
+            }
+            html += "</div></section>";
+            pg.innerHTML = html;
+            parent.appendChild(pg);
+          }
+          if (tiles) {
+            var tile = document.createElement("a");
+            tile.href = "#/" + k.key;
+            tile.style.textDecoration = "none";
+            tile.innerHTML =
+              '<div class="card"><img src="' +
+              catLogo(k.en, i * 7) +
+              '" loading="lazy" decoding="async"><p>' +
+              esc(k.tag) +
+              "</p><h3>" +
+              esc(k.en) +
+              "</h3></div>";
+            if (cartTile) tiles.insertBefore(tile, cartTile);
+            else tiles.appendChild(tile);
+          }
+          if (svcGrid) {
+            var svc = document.createElement("a");
+            svc.className = "svc";
+            svc.href = "#/" + k.key;
+            svc.innerHTML =
+              '<img src="' +
+              catLogo(k.en, i * 7) +
+              '" alt="" loading="lazy" decoding="async"><h3>' +
+              esc(k.en) +
+              "</h3><p>" +
+              esc(k.desc) +
+              "</p>";
+            svcGrid.appendChild(svc);
+          }
+        }
+      }
+
       var COLORS = {
         Tabali: "#684335",
         "Heart Attack": "#f38922",
@@ -1043,6 +1330,7 @@
    --------------------------------------------------------------------- */
 
       function init() {
+        buildCats();
         buildShops();
         var bgd = document.createElement("div");
         bgd.className = "bgfx";
@@ -6478,6 +6766,12 @@
         function E(n) {
           return n + " جنيه";
         }
+        window.mishwarAR = function (x) {
+          for (var hk in x.ar) AR[hk] = x.ar[hk];
+          for (var hk2 in x.type) TYPE[hk2] = x.type[hk2];
+          for (var hk3 in x.dish) DISH[hk3] = x.dish[hk3];
+        };
+        if (window.MW_CATS_AR) window.mishwarAR(window.MW_CATS_AR);
         var RULES = [
           [
             /^Delivery price from (.*):$/,
