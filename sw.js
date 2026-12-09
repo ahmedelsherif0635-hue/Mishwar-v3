@@ -7,7 +7,7 @@
 // =====================================================================
 
 // اسم الكاش. لو غيّرت الملفات المهمة، غيّر الرقم ده عشان المتصفح يجيب الجديد.
-const CACHE_NAME = "mishwar-v3-split-38";
+const CACHE_NAME = "mishwar-v3-split-39";
 
 // الملفات الأساسية اللي بنحفظها أول ما التطبيق يتثبت.
 const SHELL = ["./", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
@@ -71,8 +71,9 @@ self.addEventListener("push", (event) => {
   } catch (e) {
     d = { body: event.data ? event.data.text() : "" };
   }
-  const title = d.title || "Mishwar \u00b7 \u062a\u062d\u0648\u064a\u0644 \u0641\u0648\u062f\u0627\u0641\u0648\u0646 \u0643\u0627\u0634";
-  const body = d.body || "\u0623\u0648\u0631\u062f\u0631 \u062c\u062f\u064a\u062f \u0645\u0633\u062a\u0646\u064a \u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u062f\u0641\u0639";
+  const title = d.title || "مشوار · أوردر جديد";
+  const kind = d.kind === "payfail" ? "تم رفض دفع" : d.kind === "cash" ? "تم تحصيل كاش" : d.txn ? "تحويل فودافون كاش" : "أوردر جديد";
+  const body = d.body || (kind + (d.amount != null ? " بقيمة " + d.amount + " جنيه" : ""));
   const url = d.url || "./#/admin";
   event.waitUntil(
     self.registration.showNotification(title, {
