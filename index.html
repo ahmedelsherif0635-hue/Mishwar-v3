@@ -857,6 +857,291 @@
               loading="lazy"
               decoding="async"
               alt="Fathalla Market"
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mishwar</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0a8f86" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mishwar" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="images/back.jpg" />
+  </head>
+  <body>
+    <link rel="stylesheet" href="styles-v32.css" />
+
+    <!-- الهيدر: اللوجو والبحث والسلة -->
+    <div class="header">
+      <img class="logo" src="images/logo.png" />
+      <div class="header-link">
+        <a href="#" data-home="1">Home</a>
+        <a href="#/services">Services</a>
+        <a href="#/orders" id="tracklink">Track Order</a>
+        <a href="#/contact">Contact Us</a>
+        <a href="#">Cart</a>
+        <button class="btn">SIGN IN</button>
+      </div>
+    </div>
+    <!-- الصفحة الرئيسية -->
+    <div id="home">
+      <!-- landing page -->
+      <div class="landing-page">
+        <div>
+          <h2>Welcome to Mishwar</h2>
+          <span>Mishwar - Best Delivery Service</span>
+          <p>Fast. Fresh. Right to Your Door</p>
+          <div class="landing-page-search">
+            <select id="hcat2" aria-label="Category"></select>
+            <input placeholder="Start typing..." autocomplete="off" aria-label="Search Mishwar" />
+            <button class="btn" aria-label="Search"><span class="mw-ico">&#128269;</span><span class="mw-word">search</span></button>
+          </div>
+          <div class="person-box">
+            <img src="images/person.png" />
+          </div>
+        </div>
+      </div>
+
+      <!-- restaurants&more -->
+      <section class="trending">
+        <div class="trending-header">
+          <h2>Explore Mishwar</h2>
+          <a href="#" class="btn">View all</a>
+        </div>
+        <div class="trending-cards">
+          <a href="#/restaurants" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/1.png" / loading="lazy" decoding="async">
+              <p>Food</p>
+              <h3>Restaurants</h3>
+            </div></a
+          >
+          <a href="#/groceries" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/2.png" / loading="lazy" decoding="async">
+              <p>Fresh</p>
+              <h3>Groceries</h3>
+            </div></a
+          >
+          <a href="#/pharmacy" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/6.png" / loading="lazy" decoding="async">
+              <p>Health</p>
+              <h3>Pharmacy</h3>
+            </div></a
+          >
+          <a href="#/flowers" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/3.png" / loading="lazy" decoding="async">
+              <p>Gifts</p>
+              <h3>Flowers</h3>
+            </div></a
+          >
+          <a href="#/bakery" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/8.png" / loading="lazy" decoding="async">
+              <p>Fresh baked</p>
+              <h3>Bakery</h3>
+            </div></a
+          >
+          <a href="#/coffee" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/7.png" / loading="lazy" decoding="async">
+              <p>Drinks</p>
+              <h3>Coffee</h3>
+            </div></a
+          >
+          <a href="#/sweets" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/5.png" / loading="lazy" decoding="async">
+              <p>Treats</p>
+              <h3>Sweets</h3>
+            </div></a
+          >
+          <a href="#/shops" style="text-decoration: none"
+            ><div class="card">
+              <img src="images/4.png" / loading="lazy" decoding="async">
+              <p>Everything</p>
+              <h3>Shops</h3>
+            </div></a
+          >
+          <div class="card">
+            <img src="images/9.png" / loading="lazy" decoding="async">
+            <p>Your order</p>
+            <h3>Cart</h3>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- صفحة المطاعم -->
+    <div class="page" id="page-restaurants" style="display: none">
+      <section class="popular">
+        <div class="popular-header">
+          <h2>Restaurants</h2>
+          <a href="#" class="btn">&larr; Back to Home</a>
+        </div>
+        <div class="cat-grid">
+          <div class="rest-card">
+            <img src="images/b1.png" / loading="lazy" decoding="async">
+            <h3>Tabali</h3>
+            <p>Oriental · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img src="images/b2.png" / loading="lazy" decoding="async">
+            <h3>Heart Attack</h3>
+            <p>Burgers · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img src="images/b3.png" / loading="lazy" decoding="async">
+            <h3>Abu Tarek</h3>
+            <p>Koshary · 20-30 min</p>
+          </div>
+          <div class="rest-card">
+            <img src="images/b4.png" / loading="lazy" decoding="async">
+            <h3>Sheikh El Mandi</h3>
+            <p>Mandi · 35-45 min</p>
+          </div>
+          <div class="rest-card">
+            <img src="images/b5.png" / loading="lazy" decoding="async">
+            <h3>Sobhy Kaber</h3>
+            <p>Grills · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img src="images/b6.png" / loading="lazy" decoding="async">
+            <h3>B Laban</h3>
+            <p>Egyptian · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/mo-men.png"
+              loading="lazy"
+              decoding="async"
+              alt="Mo'men"
+            />
+            <h3>Mo'men</h3>
+            <p>Fast food · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/pizza-king.png"
+              loading="lazy"
+              decoding="async"
+              alt="Pizza King"
+            />
+            <h3>Pizza King</h3>
+            <p>Pizza · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img class="lg" src="images/shops/kfc.png" loading="lazy" decoding="async" alt="KFC" />
+            <h3>KFC</h3>
+            <p>Chicken · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/mcdonald-s.png"
+              loading="lazy"
+              decoding="async"
+              alt="McDonald's"
+            />
+            <h3>McDonald's</h3>
+            <p>Burgers · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/pizza-hut.png"
+              loading="lazy"
+              decoding="async"
+              alt="Pizza Hut"
+            />
+            <h3>Pizza Hut</h3>
+            <p>Pizza · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/cook-door.png"
+              loading="lazy"
+              decoding="async"
+              alt="Cook Door"
+            />
+            <h3>Cook Door</h3>
+            <p>Sandwiches · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/hardee-s.png"
+              loading="lazy"
+              decoding="async"
+              alt="Hardee's"
+            />
+            <h3>Hardee's</h3>
+            <p>Burgers · 25-35 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/papa-john-s.png"
+              loading="lazy"
+              decoding="async"
+              alt="Papa John's"
+            />
+            <h3>Papa John's</h3>
+            <p>Pizza · 30-40 min</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- صفحة البقالة -->
+    <div class="page" id="page-groceries" style="display: none">
+      <section class="popular">
+        <div class="popular-header">
+          <h2>Groceries</h2>
+          <a href="#" class="btn">&larr; Back to Home</a>
+        </div>
+        <div class="cat-grid">
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/spinneys.png"
+              loading="lazy"
+              decoding="async"
+              alt="Spinneys"
+            />
+            <h3>Spinneys</h3>
+            <p>Supermarket · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/seoudi.png"
+              loading="lazy"
+              decoding="async"
+              alt="Seoudi"
+            />
+            <h3>Seoudi</h3>
+            <p>Supermarket · 30-40 min</p>
+          </div>
+          <div class="rest-card">
+            <img
+              class="lg"
+              src="images/shops/fathalla-market.png"
+              loading="lazy"
+              decoding="async"
+              alt="Fathalla Market"
             />
             <h3>Fathalla Market</h3>
             <p>Supermarket · 35-45 min</p>
@@ -1805,4 +2090,4 @@
     
     <script src="app-v71.js?v=71"></script>
   </body>
-          </html>
+              </html>
