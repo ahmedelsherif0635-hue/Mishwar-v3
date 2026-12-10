@@ -6488,7 +6488,8 @@ cancelOrder: function (id, by) {
               };
             },
           );
-          document.querySelector("input[name=pm][value=cod]").checked = true;
+          var _pmDef = document.querySelector("input[name=pm][value=vcash]");
+          if (_pmDef) _pmDef.checked = true;
           var _pmSaved = pmLoad(),
             _pmR = _pmSaved
               ? document.querySelector("input[name=pm][value=" + _pmSaved + "]")
