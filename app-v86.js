@@ -3245,7 +3245,7 @@
               if (document.getElementById("mwVer")) return;
               var d = document.createElement("div");
               d.id = "mwVer";
-              d.textContent = "v85";
+              d.textContent = "v86";
               d.style.cssText =
                 "position:fixed;left:6px;bottom:4px;z-index:99999;font:11px Arial,sans-serif;color:#7a8b8a;background:rgba(255,255,255,.72);padding:1px 6px;border-radius:8px;pointer-events:none";
               document.body.appendChild(d);
