@@ -1,0 +1,23 @@
+# ملف مؤقت: نقل النسخ القديمة من الكود والستايل لمجلد أرشيف
+name: archive-old-versions
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move old files into archive
+        run: |
+          set -e
+          mkdir -p archive
+          for f in app-v100.js app-v101.js app-v102.js app-v103.js app-v104.js app-v105.js app-v31.js app-v32.js app-v33.js app-v34.js app-v36.js app-v37.js app-v38.js app-v39.js app-v40.js app-v41.js app-v42.js app-v43.js app-v44.js app-v45.js app-v46.js app-v49.js app-v50.js app-v51.js app-v52.js app-v53.js app-v54.js app-v55.js app-v56.js app-v57.js app-v58.js app-v59.js app-v60.js app-v61.js app-v62.js app-v63.js app-v64.js app-v65.js app-v66.js app-v67.js app-v68.js app-v69.js app-v71.js app-v72.js app-v73.js app-v74.js app-v75.js app-v76.js app-v77.js app-v78.js app-v79.js app-v80.js app-v81.js app-v82.js app-v83.js app-v84.js app-v85.js app-v86.js app-v87.js app-v88.js app-v89.js app-v90.js app-v91.js app-v92.js app-v93.js app-v94.js app-v95.js app-v96.js app-v97.js app-v98.js app-v99.js app.js styles-v31.css styles.css; do
+            if [ -f "$f" ]; then git mv "$f" "archive/$f"; fi
+          done
+          git config user.name "ahmedelsherif0635-hue"
+          git config user.email "ahmedelsherif0635@gmail.com"
+          git add -A
+          git commit -m "Move the old code versions into archive"
+          git push
