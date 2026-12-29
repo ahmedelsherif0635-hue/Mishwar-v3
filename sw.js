@@ -7,7 +7,10 @@
 // =====================================================================
 
 // اسم الكاش. لو غيّرت الملفات المهمة، غيّر الرقم ده عشان المتصفح يجيب الجديد.
-const CACHE_NAME = "mishwar-v3-split-54";
+const CACHE_NAME = "mishwar-v3-split-55";
+// v55: بنمسح كاش الموقع ده بس. النسخ التانية (v4 وغيره) على نفس الدومين ليها كاشها،
+// وكان الكود القديم بيمسح كاش كل حاجة على الدومين مع كل تنشيط.
+const CACHE_PREFIX = "mishwar-v3-";
 
 // الملفات الأساسية اللي بنحفظها أول ما التطبيق يتثبت.
 const SHELL = ["./", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
@@ -36,7 +39,11 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
