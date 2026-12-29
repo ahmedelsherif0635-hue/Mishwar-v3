@@ -1145,6 +1145,18 @@
         <button class="go" id="delGo" type="button">Delete permanently</button>
       </div>
     </div>
+    <!-- نافذة تعديل بياناتي -->
+    <div class="mwmodal" id="editm">
+      <div class="mwbox">
+        <button class="xx" id="editx">&times;</button>
+        <h3>Edit my info</h3>
+        <input id="editName" placeholder="Your name" autocomplete="name" />
+        <input id="editPhone" placeholder="Phone number" inputmode="tel" autocomplete="tel" />
+        <small class="hint">Your email cannot be changed here.</small>
+        <div class="err" id="editErr"></div>
+        <button class="go" id="editGo" type="button">Save</button>
+      </div>
+    </div>
     <!-- نافذة عنوان التوصيل -->
     <div class="mwmodal" id="addrm">
       <div class="mwbox">
@@ -1263,6 +1275,6 @@
     
     <!-- ===== v27: phone app bar (mobile header only) ===== -->
     
-    <script src="app-v118.js?v=118"></script>
+    <script src="app-v119.js?v=119"></script>
   </body>
 </html>
